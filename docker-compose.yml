@@ -1,0 +1,47 @@
+services:
+  frontend:
+    build: .
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+  api:
+    build: ./api
+    ports:
+      - "3001:3001"
+    environment:
+      DYNAMO_ENDPOINT: http://dynamodb-local:8000
+    depends_on:
+      - dynamodb-local
+    volumes:
+      - ./api:/app
+      - /app/node_modules
+
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    user: root
+    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath /home/dynamodblocal/data"
+    ports:
+      - "8000:8000"
+    volumes:
+      - dynamodb_data:/home/dynamodblocal/data
+
+  dynamodb-admin:
+    image: aaronshaf/dynamodb-admin
+    ports:
+      - "8001:8001"
+    environment:
+      DYNAMO_ENDPOINT: http://dynamodb-local:8000
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: fakeKey
+      AWS_SECRET_ACCESS_KEY: fakeSecret
+    depends_on:
+      - dynamodb-local
+
+volumes:
+  dynamodb_data:
+
